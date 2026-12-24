@@ -1,0 +1,22 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Site familial</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f6f3ea;color:#2d2f28;font:17px/1.5 Georgia,serif}form{width:min(330px,84vw);background:#fffdf7;padding:30px;border-radius:18px;box-shadow:0 8px 30px #0002}h1{margin:0 0 6px;font-size:26px}p{margin:0 0 16px}input,button{box-sizing:border-box;width:100%;font:inherit;padding:11px 14px;border-radius:10px;border:1px solid #bbb6a5;background:#fff}button{margin-top:10px;background:#3f5144;color:#fff;border:0;cursor:pointer}#m{min-height:1.5em;margin:12px 0 0}</style></head>
+<body><form id="f"><h1>Site familial</h1><p>Entre le mot de passe donné par la famille.</p><input id="p" type="password" autocomplete="current-password" aria-label="Mot de passe" required><button>Entrer</button><p id="m" role="status"></p></form>
+<script>
+(()=>{const I={"n":8,"taille":74216613,"sel":"en2b\/lwg3KAEFVHcnV8thA==","iv":"eLyPt\/yceEVgo\/9f","tours":1000000},$=i=>document.getElementById(i),b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),dit=t=>$('m').textContent=t,K='arbre-mdp';
+let donnees=null;
+async function charger(){if(donnees)return donnees;const T=new Uint8Array(I.taille);let o=0;
+  for(let i=0;i<I.n;i++){const r=await fetch(`arbre-${i}.bin?v=${encodeURIComponent(I.iv)}`);if(!r.ok)throw Error('reseau');const l=r.body.getReader();for(;;){const{done,value}=await l.read();if(done)break;T.set(value,o);o+=value.length;dit(`Chargement… ${Math.round(o/I.taille*100)} %`)}}
+  if(o!==I.taille)throw Error('reseau');return donnees=T}
+async function ouvrir(mdp){$('f').querySelector('button').disabled=true;
+  try{const T=await charger();dit('Ouverture…');
+    const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(mdp),'PBKDF2',false,['deriveKey']),c=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b(I.sel),iterations:I.tours,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['decrypt']);
+    let gz;try{gz=await crypto.subtle.decrypt({name:'AES-GCM',iv:b(I.iv)},c,T)}catch(e){throw Error('mdp')}
+    donnees=null;const h=await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+    try{localStorage.setItem(K,mdp)}catch(e){}
+    document.open();document.write(h);document.close();
+  }catch(e){if(e.message==='mdp'){try{localStorage.removeItem(K)}catch(x){}}
+    dit(e.message==='mdp'?'Mot de passe incorrect.':e.message==='reseau'?'Le chargement a échoué. Réessaie.':'Ce navigateur n’arrive pas à ouvrir le site. Essaie sur un ordinateur.');$('f').querySelector('button').disabled=false}}
+$('f').onsubmit=e=>{e.preventDefault();ouvrir($('p').value.trim().toLowerCase())};
+let m='';try{m=decodeURIComponent(location.hash.slice(1))||localStorage.getItem(K)||''}catch(e){}
+if(location.hash)history.replaceState(null,'',location.pathname);if(m)ouvrir(m);})();
+</script></body></html>
