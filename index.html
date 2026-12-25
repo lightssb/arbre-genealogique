@@ -2,7 +2,7 @@
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f6f3ea;color:#2d2f28;font:17px/1.5 Georgia,serif}form{width:min(330px,84vw);background:#fffdf7;padding:30px;border-radius:18px;box-shadow:0 8px 30px #0002}h1{margin:0 0 6px;font-size:26px}p{margin:0 0 16px}input,button{box-sizing:border-box;width:100%;font:inherit;padding:11px 14px;border-radius:10px;border:1px solid #bbb6a5;background:#fff}button{margin-top:10px;background:#3f5144;color:#fff;border:0;cursor:pointer}#m{min-height:1.5em;margin:12px 0 0}</style></head>
 <body><form id="f"><h1>Site familial</h1><p>Entre le mot de passe donné par la famille.</p><input id="p" type="password" autocomplete="current-password" aria-label="Mot de passe" required><button>Entrer</button><p id="m" role="status"></p></form>
 <script>
-(()=>{const I={"tours":1000000,"n":9,"iv":"XHOzI+Muwb\/ANHgW","taille":79670408,"sel":"IBVxddGOgAD1S7IW51NK5A=="},$=i=>document.getElementById(i),b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),dit=t=>$('m').textContent=t,K='arbre-mdp';
+(()=>{const I={"n":9,"sel":"ZGFiBhtxyCdq\/qqRnGw9kg==","tours":1000000,"iv":"dyXa63LKyEF4K5gq","taille":81370809},$=i=>document.getElementById(i),b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),dit=t=>$('m').textContent=t,K='arbre-mdp';
 let donnees=null;
 async function charger(){if(donnees)return donnees;const T=new Uint8Array(I.taille);let o=0;
   for(let i=0;i<I.n;i++){const r=await fetch(`arbre-${i}.bin?v=${encodeURIComponent(I.iv)}`);if(!r.ok)throw Error('reseau');const l=r.body.getReader();for(;;){const{done,value}=await l.read();if(done)break;T.set(value,o);o+=value.length;dit(`Chargement… ${Math.round(o/I.taille*100)} %`)}}
